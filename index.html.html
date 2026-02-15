@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kopfhörerverstärker Finder - Finde deinen perfekten Amp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option-icon {
+            font-size: 2em;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        .option-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .option-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .result-match {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .result-price {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .result-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .feature-icon {
+            color: #667eea;
+        }
+
+        .result-description {
+            color: #666;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .restart-button {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 20px;
+        }
+
+        .restart-button:hover {
+            background: #f0f4ff;
+        }
+
+        .why-this {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .why-this-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .why-this-text {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎧 Kopfhörerverstärker Finder</h1>
+            <p>Finde in 60 Sekunden deinen perfekten Amp</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="content">
+            <!-- Frage 1: Budget -->
+            <div class="question-container active" data-question="1">
+                <div class="question">Was ist dein Budget?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(1, 'budget', 'unter200')">
+                        <div class="option-icon">💰</div>
+                        <div class="option-text">
+                            <div class="option-title">Einsteiger (unter 200€)</div>
+                            <div class="option-desc">Perfekt für den Start in die HiFi-Welt</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(1, 'budget', '200-500')">
+                        <div class="option-icon">💎</div>
+                        <div class="option-text">
+                            <div class="option-title">Mittelklasse (200-500€)</div>
+                            <div class="option-desc">Solide Performance für Enthusiasten</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(1, 'budget', 'ueber500')">
+                        <div class="option-icon">👑</div>
+                        <div class="option-text">
+                            <div class="option-title">High-End (über 500€)</div>
+                            <div class="option-desc">Das Beste für audiophile Ansprüche</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frage 2: Verwendungszweck -->
+            <div class="question-container" data-question="2">
+                <div class="question">Wie wirst du ihn hauptsächlich nutzen?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(2, 'usage', 'desktop')">
+                        <div class="option-icon">🖥️</div>
+                        <div class="option-text">
+                            <div class="option-title">Am Schreibtisch</div>
+                            <div class="option-desc">Für Produktion, Gaming oder Musik am PC</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(2, 'usage', 'hifi')">
+                        <div class="option-icon">🎵</div>
+                        <div class="option-text">
+                            <div class="option-title">HiFi-Anlage</div>
+                            <div class="option-desc">Integration in bestehendes Setup</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(2, 'usage', 'mobile')">
+                        <div class="option-icon">🎒</div>
+                        <div class="option-text">
+                            <div class="option-title">Unterwegs</div>
+                            <div class="option-desc">Portabel für Smartphone/DAP</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frage 3: Kopfhörer-Impedanz -->
+            <div class="question-container" data-question="3">
+                <div class="question">Welche Kopfhörer willst du betreiben?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(3, 'impedance', 'low')">
+                        <div class="option-icon">🎧</div>
+                        <div class="option-text">
+                            <div class="option-title">Low-Impedance (unter 50 Ohm)</div>
+                            <div class="option-desc">Consumer-Kopfhörer, IEMs</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(3, 'impedance', 'medium')">
+                        <div class="option-icon">🎧</div>
+                        <div class="option-text">
+                            <div class="option-title">Medium (50-150 Ohm)</div>
+                            <div class="option-desc">Sennheiser HD6XX, Beyerdynamic DT770</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(3, 'impedance', 'high')">
+                        <div class="option-icon">🎧</div>
+                        <div class="option-text">
+                            <div class="option-title">High-Impedance (über 150 Ohm)</div>
+                            <div class="option-desc">Beyerdynamic DT990 Pro, HD800</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frage 4: Features -->
+            <div class="question-container" data-question="4">
+                <div class="question">Was ist dir am wichtigsten?</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(4, 'priority', 'sound')">
+                        <div class="option-icon">🔊</div>
+                        <div class="option-text">
+                            <div class="option-title">Klangqualität</div>
+                            <div class="option-desc">Reinster Sound, keine Kompromisse</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(4, 'priority', 'features')">
+                        <div class="option-icon">⚙️</div>
+                        <div class="option-text">
+                            <div class="option-title">Features & Connectivity</div>
+                            <div class="option-desc">DAC, Bluetooth, Multiple Inputs</div>
+                        </div>
+                    </div>
+                    <div class="option" onclick="selectOption(4, 'priority', 'portable')">
+                        <div class="option-icon">🔋</div>
+                        <div class="option-text">
+                            <div class="option-title">Portabilität</div>
+                            <div class="option-desc">Klein, leicht, mit Akku</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ergebnisse -->
+            <div class="results" id="results">
+                <div class="question" style="text-align: center; margin-bottom: 30px;">
+                    ✨ Deine perfekten Matches
+                </div>
+                <div id="resultsContainer"></div>
+                <button class="cta-button restart-button" onclick="restart()">
+                    🔄 Neue Suche starten
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let userData = {
+            budget: null,
+            usage: null,
+            impedance: null,
+            priority: null
+        };
+
+        const totalQuestions = 4;
+
+        // Produkt-Datenbank (hier würden deine Affiliate-Links rein)
+        const products = {
+            'fiio-k5-pro': {
+                name: 'FiiO K5 Pro',
+                price: '€179',
+                match: 95,
+                features: ['ESS ES9038Q2M DAC', '1500mW @ 32Ω', 'Line In/Out', 'USB-C'],
+                description: 'Der FiiO K5 Pro ist ein hervorragender Desktop-Verstärker für Einsteiger und fortgeschrittene Hörer. Mit seinem leistungsstarken DAC-Chip und der ausgezeichneten Verstärkersektion treibt er praktisch jeden Kopfhörer problemlos an.',
+                reason: 'Perfekt für dein Budget und deine Desktop-Nutzung. Genug Power für mittlere Impedanzen und exzellente Klangqualität.',
+                affiliateLink: '#fiio-k5-pro', // Hier dein echter Affiliate-Link
+                conditions: { budget: 'unter200', usage: 'desktop', impedance: ['low', 'medium'] }
+            },
+            'schiit-magni': {
+                name: 'Schiit Magni 3+',
+                price: '€119',
+                match: 92,
+                features: ['1200mW @ 32Ω', 'Gain Switch', 'Preamp Out', 'Kompakt'],
+                description: 'Der Magni 3+ von Schiit Audio ist bekannt für seine herausragende Preis-Leistung. Transparent, kraftvoll und mit praktischem Gain-Switch für unterschiedliche Kopfhörer.',
+                reason: 'Legendäre Klangqualität in deinem Budget. Der Gain-Switch macht ihn flexibel für verschiedene Kopfhörer-Impedanzen.',
+                affiliateLink: '#schiit-magni',
+                conditions: { budget: 'unter200', usage: 'desktop' }
+            },
+            'topping-l30': {
+                name: 'Topping L30',
+                price: '€149',
+                match: 90,
+                features: ['NFCA Verstärker', '3500mW @ 32Ω', 'Ultra-Low Noise', 'Pre-Out'],
+                description: 'Topping\'s L30 setzt Maßstäbe in Sachen Messperformance. Mit NFCA-Technologie und extrem niedrigen Verzerrungen perfekt für analytisches Hören.',
+                reason: 'Technisch überlegene Messwerte und genug Power für anspruchsvolle Kopfhörer.',
+                affiliateLink: '#topping-l30',
+                conditions: { budget: ['unter200', '200-500'], usage: 'desktop', priority: 'sound' }
+            },
+            'schiit-magnius': {
+                name: 'Schiit Magnius',
+                price: '€229',
+                match: 94,
+                features: ['Balanced & SE', '5W @ 16Ω Balanced', 'Relay Muting', 'Preamp Mode'],
+                description: 'Der Magnius bietet balanced und single-ended Ausgänge mit enormer Power. Ideal für den Betrieb anspruchsvoller planarer oder hochohmiger Kopfhörer.',
+                reason: 'Ausgezeichnete Wahl für dein Budget mit der Power für high-impedance Kopfhörer. Balanced-Ausgang für maximale Performance.',
+                affiliateLink: '#schiit-magnius',
+                conditions: { budget: '200-500', impedance: ['medium', 'high'], usage: 'desktop' }
+            },
+            'thx-789': {
+                name: 'Drop + THX AAA 789',
+                price: '€349',
+                match: 96,
+                features: ['THX AAA Tech', 'Balanced XLR', '6W @ 32Ω', 'Ultra-Clean'],
+                description: 'Der THX 789 nutzt THX\'s AAA-Technologie für praktisch verzerrungsfreie Verstärkung. Ein Referenz-Verstärker für kritisches Hören.',
+                reason: 'THX-Technologie garantiert messbare Perfektion. Ideal für deine Anforderungen an Klangqualität und leistungsstarke Kopfhörer.',
+                affiliateLink: '#thx-789',
+                conditions: { budget: '200-500', priority: 'sound', impedance: ['medium', 'high'] }
+            },
+            'fiio-btr5': {
+                name: 'FiiO BTR5 2021',
+                price: '€129',
+                match: 89,
+                features: ['Bluetooth 5.0', 'LDAC/aptX HD', 'USB DAC', '240mW @ 32Ω'],
+                description: 'Der BTR5 ist der perfekte portable Begleiter mit Bluetooth und USB-DAC-Funktion. Exzellenter Klang trotz kompakter Bauweise.',
+                reason: 'Kompakt, vielseitig und perfekt für unterwegs. Bluetooth-Freiheit ohne Klangeinbußen dank LDAC.',
+                affiliateLink: '#fiio-btr5',
+                conditions: { usage: 'mobile', budget: ['unter200'] }
+            },
+            'ifi-hip-dac': {
+                name: 'iFi hip-dac',
+                price: '€149',
+                match: 91,
+                features: ['Burr-Brown DAC', 'PowerMatch', 'XBass', '400mW @ 32Ω'],
+                description: 'Der hip-dac kombiniert portables Design mit Desktop-Performance. PowerMatch-Technologie passt sich automatisch an deine Kopfhörer an.',
+                reason: 'Mehr Power als typische portable Amps, mit nützlichen Features wie XBass. Perfekt für unterwegs.',
+                affiliateLink: '#ifi-hip-dac',
+                conditions: { usage: 'mobile', budget: ['unter200', '200-500'] }
+            },
+            'topping-dx3-pro': {
+                name: 'Topping DX3 Pro+',
+                price: '€229',
+                match: 93,
+                features: ['AKM4493 DAC', 'Bluetooth 5.0', 'Remote Control', '1300mW @ 32Ω'],
+                description: 'All-in-One-Lösung mit exzellentem DAC, leistungsstarkem Verstärker und Bluetooth. Perfekt für ein aufgeräumtes Desktop-Setup.',
+                reason: 'Kombination aus DAC und Amp spart Platz und Geld. Bluetooth-Funktion für maximale Flexibilität.',
+                affiliateLink: '#topping-dx3-pro',
+                conditions: { budget: '200-500', usage: 'desktop', priority: 'features' }
+            },
+            'lake-people-g111': {
+                name: 'Lake People G111',
+                price: '€379',
+                match: 95,
+                features: ['Discrete Design', '1400mW @ 250Ω', 'Made in Germany', 'Low Noise'],
+                description: 'Deutscher Präzisions-Verstärker mit diskretem Class-A-Design. Bekannt für musikalische Wiedergabe und Langlebigkeit.',
+                reason: 'Premium-Qualität "Made in Germany" mit perfekter Abstimmung auf hochohmige Kopfhörer.',
+                affiliateLink: '#lake-people-g111',
+                conditions: { budget: '200-500', impedance: 'high', priority: 'sound' }
+            },
+            'rupert-neve-rnhp': {
+                name: 'Rupert Neve RNHP',
+                price: '€549',
+                match: 97,
+                features: ['Neve Design', 'Precision Pot', 'Studio Grade', '1590mW @ 300Ω'],
+                description: 'Von Legende Rupert Neve entwickelt. Studio-Referenz-Klang mit musikalischem Charakter und unübertroffener Detailtreue.',
+                reason: 'High-End Klangqualität von einem der Pioniere der Audio-Industrie. Perfekt für kritisches Hören.',
+                affiliateLink: '#rupert-neve',
+                conditions: { budget: 'ueber500', priority: 'sound' }
+            },
+            'violectric-v280': {
+                name: 'Violectric V280',
+                price: '€1.299',
+                match: 98,
+                features: ['24-Step Gain', 'Balanced XLR', 'Pre-Amp Out', '2000mW @ 250Ω'],
+                description: 'Deutscher High-End Verstärker mit legendärem Ruf. Extrem leistungsstark und transparent, treibt jeden Kopfhörer problemlos an.',
+                reason: 'Absolute Referenzklasse für anspruchsvollste Kopfhörer. Unübertroffene Kontrolle und Power.',
+                affiliateLink: '#violectric-v280',
+                conditions: { budget: 'ueber500', impedance: 'high', priority: 'sound' }
+            }
+        };
+
+        function selectOption(questionNum, key, value) {
+            userData[key] = value;
+            updateProgress(questionNum);
+            
+            if (questionNum < totalQuestions) {
+                showQuestion(questionNum + 1);
+            } else {
+                showResults();
+            }
+        }
+
+        function showQuestion(num) {
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.querySelector(`[data-question="${num}"]`).classList.add('active');
+        }
+
+        function updateProgress(questionNum) {
+            const progress = (questionNum / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function matchProduct(product) {
+            let score = 0;
+            const conditions = product.conditions;
+
+            // Budget Check
+            if (conditions.budget) {
+                if (Array.isArray(conditions.budget)) {
+                    if (conditions.budget.includes(userData.budget)) score += 25;
+                } else {
+                    if (conditions.budget === userData.budget) score += 25;
+                }
+            }
+
+            // Usage Check
+            if (conditions.usage) {
+                if (Array.isArray(conditions.usage)) {
+                    if (conditions.usage.includes(userData.usage)) score += 25;
+                } else {
+                    if (conditions.usage === userData.usage) score += 25;
+                }
+            }
+
+            // Impedance Check
+            if (conditions.impedance) {
+                if (Array.isArray(conditions.impedance)) {
+                    if (conditions.impedance.includes(userData.impedance)) score += 25;
+                } else {
+                    if (conditions.impedance === userData.impedance) score += 25;
+                }
+            }
+
+            // Priority Check
+            if (conditions.priority) {
+                if (Array.isArray(conditions.priority)) {
+                    if (conditions.priority.includes(userData.priority)) score += 25;
+                } else {
+                    if (conditions.priority === userData.priority) score += 25;
+                }
+            }
+
+            return score;
+        }
+
+        function showResults() {
+            // Produkte nach Match-Score sortieren
+            let matches = [];
+            for (let key in products) {
+                let product = products[key];
+                let matchScore = matchProduct(product);
+                if (matchScore >= 50) { // Mindestens 50% Match
+                    matches.push({
+                        ...product,
+                        calculatedMatch: matchScore
+                    });
+                }
+            }
+
+            matches.sort((a, b) => b.calculatedMatch - a.calculatedMatch);
+            
+            // Top 3 anzeigen
+            matches = matches.slice(0, 3);
+
+            let resultsHTML = '';
+            matches.forEach(product => {
+                resultsHTML += `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-title">${product.name}</div>
+                            <div class="result-match">${product.calculatedMatch}% Match</div>
+                        </div>
+                        <div class="result-price">${product.price}</div>
+                        
+                        <div class="why-this">
+                            <div class="why-this-title">🎯 Warum dieser Amp?</div>
+                            <div class="why-this-text">${product.reason}</div>
+                        </div>
+
+                        <div class="result-description">${product.description}</div>
+                        
+                        <div class="result-features">
+                            ${product.features.map(f => `
+                                <div class="feature">
+                                    <span class="feature-icon">✓</span>
+                                    <span>${f}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <a href="${product.affiliateLink}" class="cta-button" target="_blank">
+                            🛒 Jetzt Preis prüfen & kaufen
+                        </a>
+                    </div>
+                `;
+            });
+
+            document.getElementById('resultsContainer').innerHTML = resultsHTML;
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            document.getElementById('results').classList.add('active');
+        }
+
+        function restart() {
+            userData = {
+                budget: null,
+                usage: null,
+                impedance: null,
+                priority: null
+            };
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('results').classList.remove('active');
+            showQuestion(1);
+        }
+    </script>
+</body>
+</html>
